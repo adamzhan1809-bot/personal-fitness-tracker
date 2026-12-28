@@ -1,42 +1,49 @@
-public class WorkoutRoutine {
+import java.util.Objects;
+// Abstraction: a general workout. Each kind of workout counts calories in its own way.
+public abstract class WorkoutRoutine {
     private String name;
     private int minutes;
-    private int caloriesPerMinute;
-    public WorkoutRoutine() {
-        name = "No name";
-        minutes = 0;
-        caloriesPerMinute = 0;
-    }
-    public WorkoutRoutine(String name, int minutes, int caloriesPerMinute) {
-        this.name = name;
-        this.minutes = minutes;
-        this.caloriesPerMinute = caloriesPerMinute;
+    public WorkoutRoutine(String name, int minutes) {
+        setName(name);
+        setMinutes(minutes);
     }
     public String getName() {
         return name;
     }
     public void setName(String name) {
+        if (name == null || name.isBlank()) {
+            throw new IllegalArgumentException("Workout name must not be empty");
+        }
         this.name = name;
     }
     public int getMinutes() {
         return minutes;
     }
     public void setMinutes(int minutes) {
+        if (minutes <= 0) {
+            throw new IllegalArgumentException("Minutes must be positive");
+        }
         this.minutes = minutes;
     }
-    public int getCaloriesPerMinute() {
-        return caloriesPerMinute;
+    public abstract int getCalories();
+    public abstract String getType();
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) {
+            return true;
+        }
+        if (o == null || getClass() != o.getClass()) {
+            return false;
+        }
+        WorkoutRoutine other = (WorkoutRoutine) o;
+        return minutes == other.minutes && name.equals(other.name);
     }
-    public void setCaloriesPerMinute(int caloriesPerMinute) {
-        this.caloriesPerMinute = caloriesPerMinute;
+    @Override
+    public int hashCode() {
+        return Objects.hash(getClass(), name, minutes);
     }
-    public int getCalories() {
-        return minutes * caloriesPerMinute;
-    }
-    public boolean equals(WorkoutRoutine other) {
-        return name.equals(other.name) && minutes == other.minutes && caloriesPerMinute == other.caloriesPerMinute;
-    }
+    @Override
     public String toString() {
-        return name + " (" + minutes + " min, " + getCalories() + " kcal)";
+        return getType() + ": " + name + " (" + minutes + " min, " + getCalories() + " kcal)";
     }
 }
